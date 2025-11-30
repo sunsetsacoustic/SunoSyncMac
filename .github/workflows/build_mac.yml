@@ -1,0 +1,41 @@
+name: Build Mac App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+        
+    - name: Build with PyInstaller
+      run: |
+        # Use : separator for Mac
+        pyinstaller --name="SunoSyncV2" --windowed --add-data "resources:resources" main.py
+        
+    - name: Zip the App
+      run: |
+        cd dist
+        zip -r SunoSyncV2_Mac.zip SunoSyncV2.app
+        
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: SunoSyncV2-Mac
+        path: dist/SunoSyncV2_Mac.zip
